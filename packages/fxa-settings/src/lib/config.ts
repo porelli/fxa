@@ -212,13 +212,13 @@ export function getDefault() {
     },
     version: '',
     googleAuthConfig: {
-      enabled: false,
+      enabled: true,
       clientId: '',
       redirectUri: '',
       authorizationEndpoint: '',
     },
     appleAuthConfig: {
-      enabled: false,
+      enabled: true,
       clientId: '',
       redirectUri: '',
       authorizationEndpoint: '',
