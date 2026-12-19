@@ -696,14 +696,19 @@ export class AccountController {
   @Post('unlink')
   public async unlinkAccount(
     @Body('uid') uid: string,
+    @Body('providerId') providerId: number,
     @CurrentUser() user: string
   ) {
+    // Google 1, Apple 2, the deployment's own OpenID Connect provider 3
+    if (![1, 2, 3].includes(providerId)) {
+      throw new BadRequestException('Unknown linked account provider');
+    }
     const result = await this.db.linkedAccounts
       .query()
       .delete()
       .where({
         uid: uuidTransformer.to(uid),
-        providerId: 1,
+        providerId,
       });
     return !!result;
   }

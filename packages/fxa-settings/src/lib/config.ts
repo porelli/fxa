@@ -77,6 +77,15 @@ export interface Config {
     redirectUri: string;
     authorizationEndpoint: string;
   };
+  oidcAuthConfig: {
+    enabled: boolean;
+    name: string;
+    logoUrl: string;
+    clientId: string;
+    redirectUri: string;
+    authorizationEndpoint: string;
+    scope: string;
+  };
   glean: {
     enabled: boolean;
     applicationId: string;
@@ -222,6 +231,15 @@ export function getDefault() {
       clientId: '',
       redirectUri: '',
       authorizationEndpoint: '',
+    },
+    oidcAuthConfig: {
+      enabled: false,
+      name: '',
+      logoUrl: '',
+      clientId: '',
+      redirectUri: '',
+      authorizationEndpoint: '',
+      scope: 'openid email',
     },
     glean: {
       enabled: false,

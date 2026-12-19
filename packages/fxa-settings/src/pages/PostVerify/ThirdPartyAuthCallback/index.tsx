@@ -29,8 +29,10 @@ import { QueryParams } from '../../..';
 import { queryParamsToMetricsContext } from '../../../lib/metrics';
 import {
   isThirdPartyAuthCallbackIntegration,
+  THIRD_PARTY_AUTH_CODE_VERIFIER_KEY,
   THIRD_PARTY_AUTH_NONCE_KEY,
 } from '../../../models/integrations/third-party-auth-callback-integration';
+import { AUTH_PROVIDER } from 'fxa-auth-client/browser';
 import VerificationMethods from '../../../constants/verification-methods';
 import VerificationReasons from '../../../constants/verification-reasons';
 import { currentAccount } from '../../../lib/cache';
@@ -171,18 +173,30 @@ const ThirdPartyAuthCallback = ({
       return;
     }
 
-    const { code: thirdPartyOAuthCode, provider } =
-      integration.thirdPartyAuthParams();
+    const {
+      code: thirdPartyOAuthCode,
+      provider,
+      iss,
+    } = integration.thirdPartyAuthParams();
 
     // Redeem only a code from a flow this tab started (login CSRF).
     const nonce = sessionStorage.getItem(THIRD_PARTY_AUTH_NONCE_KEY);
     sessionStorage.removeItem(THIRD_PARTY_AUTH_NONCE_KEY);
+    // The oidc provider's flow also left its PKCE code_verifier, and only
+    // that flow does, so a callback for another provider doesn't match it.
+    const codeVerifier =
+      sessionStorage.getItem(THIRD_PARTY_AUTH_CODE_VERIFIER_KEY) ?? undefined;
+    sessionStorage.removeItem(THIRD_PARTY_AUTH_CODE_VERIFIER_KEY);
 
     if (!thirdPartyOAuthCode) {
       return;
     }
 
-    if (!nonce || nonce !== integration.getStateNonce()) {
+    if (
+      !nonce ||
+      nonce !== integration.getStateNonce() ||
+      (provider === AUTH_PROVIDER.OIDC) !== !!codeVerifier
+    ) {
       navigateWithQuery('/');
       return;
     }
@@ -211,7 +225,8 @@ const ThirdPartyAuthCallback = ({
             // If we don't do this, we will lose metrics.
             flowId,
             flowBeginTime,
-          })
+          }),
+          provider === AUTH_PROVIDER.OIDC ? { codeVerifier, iss } : undefined
         );
 
       const totpRequired =
@@ -268,6 +283,7 @@ const ThirdPartyAuthCallback = ({
 
       if (integration.getError()) {
         sessionStorage.removeItem(THIRD_PARTY_AUTH_NONCE_KEY);
+        sessionStorage.removeItem(THIRD_PARTY_AUTH_CODE_VERIFIER_KEY);
         const fxaParams = integration.getFxAParams();
         return switchIntegration(`/${fxaParams.toString()}`);
       }

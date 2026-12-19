@@ -298,6 +298,7 @@ export const Index = ({
         }
         onContinueWithGoogle={clearErrors}
         onContinueWithApple={clearErrors}
+        onContinueWithOidc={clearErrors}
         disabled={authInProgress}
         viewName="index"
         flowQueryParams={flowQueryParams}
