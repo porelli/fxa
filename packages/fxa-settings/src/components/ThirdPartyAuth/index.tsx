@@ -226,8 +226,9 @@ const ThirdPartySignInButton = ({
     ).join('');
     sessionStorage.setItem(THIRD_PARTY_AUTH_NONCE_KEY, nonce);
 
-    // PKCE (RFC 7636, S256) binds the code to this tab: the callback sends
-    // the verifier with the code. Only a flow with PKCE leaves one behind.
+    // The oidc flow binds its code to this tab with PKCE (RFC 7636, S256):
+    // the callback sends the verifier with the code. Starting a flow clears
+    // the verifier of an earlier one.
     let pkceParams = {};
     if (usePkce) {
       const codeVerifier = await createCodeVerifier();

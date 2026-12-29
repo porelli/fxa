@@ -16,6 +16,11 @@ export const THIRD_PARTY_AUTH_NONCE_KEY = 'thirdPartyAuthNonce';
 // The PKCE code_verifier of an oidc provider flow this tab started
 export const THIRD_PARTY_AUTH_CODE_VERIFIER_KEY = 'thirdPartyAuthCodeVerifier';
 
+// Ties the stored third-party provider to the session it was issued for
+export function thirdPartyAuthSessionMarker(sessionToken: string) {
+  return sessionToken.slice(0, 8);
+}
+
 export function isThirdPartyAuthCallbackIntegration(
   integration: null | Integration
 ): integration is ThirdPartyAuthCallbackIntegration {

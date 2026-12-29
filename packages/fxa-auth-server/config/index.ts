@@ -347,7 +347,7 @@ const convictConf = convict({
           );
         }
       },
-      doc: 'The provider name shown to users, e.g. in the "new account linked" email (default "OpenID Connect"). Set the same name as the content server',
+      doc: 'The provider name in the "new account linked" email (default "OpenID Connect"). The content server reads its own OIDC_AUTH_NAME for the button, the linked accounts settings and the "Create password to sync" page: set the same name on both',
     },
     issuer: {
       default: '',

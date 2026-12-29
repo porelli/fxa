@@ -438,7 +438,7 @@ const conf = (module.exports = convict({
       default: '',
       env: 'OIDC_AUTH_NAME',
       format: String,
-      doc: 'Provider name, shown in the localized "Continue with <name>" and in the linked accounts settings ("single sign-on" when empty). Plain text, without < > & " or control characters. Set the same name as the auth server',
+      doc: 'Provider name, shown in the localized "Continue with <name>", in the linked accounts settings and on the "Create password to sync" page ("single sign-on" when empty). Plain text, without < > & " or control characters. Set the same name as the auth server',
     },
     logoUrl: {
       default: '',

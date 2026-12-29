@@ -53,6 +53,14 @@ jest.mock('react-router', () => ({
   },
 }));
 
+// The provider stored on the account record, for the set-password page
+function storedThirdPartyAuth(uid = 'uid') {
+  const accounts = JSON.parse(
+    window.localStorage.getItem('__fxa_storage.accounts') || '{}'
+  );
+  return accounts[uid]?.thirdPartyAuth;
+}
+
 function mockCurrentAccount(
   storedAccount = {
     uid: '123',
@@ -206,6 +214,7 @@ describe('ThirdPartyAuthCallback component', () => {
     mockCurrentAccount();
     sessionStorage.setItem(THIRD_PARTY_AUTH_NONCE_KEY, MOCK_NONCE);
     sessionStorage.removeItem(THIRD_PARTY_AUTH_CODE_VERIFIER_KEY);
+    window.localStorage.clear();
   });
 
   afterEach(() => {
@@ -256,9 +265,30 @@ describe('ThirdPartyAuthCallback component', () => {
       );
     });
 
-    expect(mockSwitchIntegration).toHaveBeenCalledWith(
-      '/post_verify/third_party_auth/callback?flowId=aaaa&flowBeginTime=1734112296000&utm_campaign=testo'
-    );
+    await waitFor(() => {
+      expect(mockSwitchIntegration).toHaveBeenCalledWith(
+        '/post_verify/third_party_auth/callback?flowId=aaaa&flowBeginTime=1734112296000&utm_campaign=testo'
+      );
+    });
+    // The set-password page reads it to name the provider
+    expect(storedThirdPartyAuth()).toEqual({
+      provider: 'google',
+      session: 'sessionT',
+    });
+  });
+
+  it('does not record the provider when the code is not redeemed', async () => {
+    const verifyAccountThirdParty = jest
+      .fn()
+      .mockRejectedValue(new Error('nope'));
+    (useAccount as jest.Mock).mockReturnValue({ verifyAccountThirdParty });
+    renderWith({ integration: mockThirdPartyAuthCallbackIntegration() });
+
+    await waitFor(() => {
+      expect(mockNavigateWithQuery).toHaveBeenCalledWith('/');
+    });
+    expect(verifyAccountThirdParty).toHaveBeenCalled();
+    expect(storedThirdPartyAuth()).toBeUndefined();
   });
 
   describe('state nonce', () => {
@@ -392,6 +422,12 @@ describe('ThirdPartyAuthCallback component', () => {
         expect(
           sessionStorage.getItem(THIRD_PARTY_AUTH_CODE_VERIFIER_KEY)
         ).toBeNull();
+        await waitFor(() => {
+          expect(storedThirdPartyAuth()).toEqual({
+            provider: 'oidc',
+            session: 'sessionT',
+          });
+        });
       });
 
       it('does not redeem the code without a code_verifier', async () => {
@@ -428,7 +464,7 @@ describe('ThirdPartyAuthCallback component', () => {
         ).toBeNull();
       });
 
-      it('does not redeem a callback for another provider when the oidc flow was started', async () => {
+      it('does not redeem the code when the callback does not match the oidc flow this tab started', async () => {
         sessionStorage.setItem(
           THIRD_PARTY_AUTH_CODE_VERIFIER_KEY,
           CODE_VERIFIER

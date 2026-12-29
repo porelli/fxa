@@ -413,7 +413,7 @@ describe('ThirdPartyAuthComponent', () => {
       ).not.toBe(first);
     });
 
-    it('leaves no code_verifier behind when another provider starts', async () => {
+    it('starting any sign-in clears the code_verifier of an earlier oidc flow', async () => {
       const user = userEvent.setup();
       sessionStorage.setItem(THIRD_PARTY_AUTH_CODE_VERIFIER_KEY, 'left-over');
       renderWith({ config: { oidcAuthConfig: oidc } });
